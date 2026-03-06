@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fvsd.ca/schemas/audit_event",
+  "title": "audit_event",
+  "description": "Immutable audit record payload accepted by the FVSD Notification Agent (Agent_MYS). Routed exclusively to Agent Feed — never to Teams or Power Apps. Forms the permanent audit trail for all agent operations.",
+  "type": "object",
+  "required": ["type", "operation", "timestamp", "agent", "correlationId"],
+  "properties": {
+    "type": {
+      "const": "audit_event",
+      "description": "Payload type identifier. Must be 'audit_event'."
+    },
+    "operation": {
+      "enum": [
+        "payload_emitted",
+        "upsert_executed",
+        "validation_failed",
+        "fallback_triggered"
+      ],
+      "description": "Classification of the audit event. payload_emitted: Payload Agent assembled compiled_payload. upsert_executed: Upsert Agent performed a Dataverse write. validation_failed: An agent validation step detected an error. fallback_triggered: A fallback_payload was emitted."
+    },
+    "details": {
+      "type": "object",
+      "description": "Structured context for the audit event.",
+      "properties": {
+        "entity": {
+          "type": "string",
+          "description": "Dataverse entity name (e.g., 'fvsd_dataproduct')."
+        },
+        "id": {
+          "type": ["string", "null"],
+          "description": "GUID of the affected record, or null."
+        },
+        "note": {
+          "type": "string",
+          "description": "Additional context or error description."
+        }
+      },
+      "additionalProperties": true
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 UTC timestamp of the audit event."
+    },
+    "agent": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Name of the agent emitting this audit event."
+    },
+    "correlationId": {
+      "type": "string",
+      "minLength": 1,
+      "description": "GUID linking this audit event to the originating workflow. All events in a single workflow share the same correlationId."
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fvsd.ca/schemas/fallback_payload",
+  "title": "fallback_payload",
+  "description": "Workflow failure escalation payload emitted by any agent when it cannot complete its workflow. Accepted by the FVSD Notification Agent (Agent_MYS). Forces status=failure and severity=high, routes to Teams bot chat DM.",
+  "type": "object",
+  "required": ["type", "reason", "timestamp", "agent", "correlationId"],
+  "properties": {
+    "type": {
+      "const": "fallback",
+      "description": "Payload type identifier. Must be 'fallback'."
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Short human-readable reason for the fallback. Displayed in the Teams notification."
+    },
+    "context": {
+      "type": "object",
+      "description": "Structured context describing where and why the fallback occurred.",
+      "properties": {
+        "step": {
+          "type": "string",
+          "description": "The agent step name or number where the failure occurred."
+        },
+        "error_type": {
+          "type": "string",
+          "description": "Classification of the error (e.g., 'validation_failure', 'illegal_state', 'mcp_error')."
+        },
+        "missing_fields": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "List of field names that were missing or invalid."
+        }
+      },
+      "additionalProperties": true
+    },
+    "severity": {
+      "enum": ["high", "critical"],
+      "default": "high",
+      "description": "Severity of the fallback. Defaults to 'high'; use 'critical' for illegal state or unrecoverable failures."
+    },
+    "recipients": {
+      "type": "object",
+      "description": "Recipient for Teams DM delivery. If omitted, initiator context is used.",
+      "properties": {
+        "teamsUserId": { "type": "string" },
+        "upn": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 UTC timestamp of the failure event."
+    },
+    "agent": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Name of the agent emitting this fallback payload."
+    },
+    "correlationId": {
+      "type": "string",
+      "minLength": 1,
+      "description": "GUID linking this fallback to the originating workflow for audit tracing."
+    }
+  },
+  "additionalProperties": false
+}

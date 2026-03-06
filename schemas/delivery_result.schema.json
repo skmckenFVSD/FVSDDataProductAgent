@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fvsd.ca/schemas/delivery_result",
+  "title": "delivery_result",
+  "description": "Machine output emitted by the FVSD Notification Agent (Agent_MYS) confirming the outcome of a notification delivery attempt. Must not be posted verbatim to end users — for machine-to-machine chaining only.",
+  "type": "object",
+  "required": ["status", "type", "channel", "timestamp", "agent", "correlationId"],
+  "properties": {
+    "status": {
+      "enum": ["delivered", "failed"],
+      "description": "Outcome of the delivery attempt."
+    },
+    "type": {
+      "enum": ["notification", "fallback", "review_request", "audit_event"],
+      "description": "Type of payload that was processed."
+    },
+    "channel": {
+      "enum": ["teams", "powerapps", "agent_feed"],
+      "description": "The delivery channel used. 'teams' for Teams DM or channel, 'powerapps' for log_for_review tasks, 'agent_feed' for audit events."
+    },
+    "messageId": {
+      "type": ["string", "null"],
+      "description": "Microsoft Teams message ID returned on successful Teams delivery, or null."
+    },
+    "reviewId": {
+      "type": ["string", "null"],
+      "description": "Power Apps review task ID returned on successful log_for_review, or null."
+    },
+    "error": {
+      "type": ["string", "object", "null"],
+      "description": "Structured error details when status = 'failed'. Includes MCP error and attempted target. Null on success."
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 UTC timestamp of the delivery attempt."
+    },
+    "agent": {
+      "type": "string",
+      "description": "Always 'Notification Agent'."
+    },
+    "correlationId": {
+      "type": "string",
+      "minLength": 1,
+      "description": "GUID linking this delivery result to the originating workflow."
+    }
+  },
+  "additionalProperties": false
+}

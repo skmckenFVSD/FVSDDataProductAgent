@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fvsd.ca/schemas/notification_payload",
+  "title": "notification_payload",
+  "description": "Standard notification routing payload accepted by the FVSD Notification Agent (Agent_MYS). Used for success, info, warning, and failure notifications routed to Microsoft Teams and Power Apps.",
+  "type": "object",
+  "required": ["type", "status", "severity", "title", "message", "timestamp", "agent", "correlationId"],
+  "properties": {
+    "type": {
+      "const": "notification",
+      "description": "Payload type identifier. Must be 'notification'."
+    },
+    "status": {
+      "enum": ["success", "info", "warning", "failure"],
+      "description": "Outcome status of the operation. Determines Teams message template and Power Apps routing."
+    },
+    "severity": {
+      "enum": ["low", "medium", "high", "critical"],
+      "description": "Severity level. 'high' or 'critical' with status 'warning' or 'failure' triggers Power Apps log_for_review."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Short heading displayed as the first line of the Teams notification."
+    },
+    "message": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Human-friendly summary. Never raw JSON. Rendered as narrative text in Teams."
+    },
+    "entity": {
+      "type": "string",
+      "description": "Dataverse entity name affected by the operation (e.g., 'fvsd_dataproduct')."
+    },
+    "id": {
+      "type": ["string", "null"],
+      "description": "GUID of the affected Dataverse record, or null if unavailable."
+    },
+    "operation": {
+      "enum": ["create", "update", "other"],
+      "default": "other",
+      "description": "Type of Dataverse operation performed."
+    },
+    "context": {
+      "type": "object",
+      "description": "Optional structured context for internal routing and audit.",
+      "properties": {
+        "step": { "type": "string" },
+        "details": { "type": "object" }
+      }
+    },
+    "delivery": {
+      "enum": ["bot_dm", "dm", "channel"],
+      "default": "bot_dm",
+      "description": "Delivery channel. 'bot_dm' (default) and 'dm' route to Teams 1:1 bot chat. 'channel' requires policy flag NOTIFY_TEAMS_ALLOW_CHANNEL = true."
+    },
+    "initiator": {
+      "type": "object",
+      "description": "Identity of the user who triggered the workflow. Used for Teams DM recipient resolution.",
+      "properties": {
+        "teamsUserId": { "type": "string", "description": "Microsoft Teams user ID (preferred for DM routing)." },
+        "upn": { "type": "string", "description": "User principal name (e.g., user@fvsd.ca)." },
+        "displayName": { "type": "string", "description": "Display name for use in notification summaries." }
+      },
+      "additionalProperties": false
+    },
+    "recipients": {
+      "type": "object",
+      "description": "Override recipient for delivery routing. If omitted, initiator is used.",
+      "properties": {
+        "teamsUserId": { "type": "string" },
+        "upn": { "type": "string" },
+        "teamsChannelId": { "type": "string", "description": "Teams channel ID. Required when delivery = 'channel'." }
+      },
+      "additionalProperties": false
+    },
+    "links": {
+      "type": "object",
+      "description": "Deep links included in the Teams notification.",
+      "properties": {
+        "recordUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "Direct link to the affected Dataverse record."
+        }
+      },
+      "additionalProperties": false
+    },
+    "attachments": {
+      "type": "array",
+      "description": "Optional structured attachments for Teams adaptive cards.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "type": { "enum": ["link", "json"] },
+          "content": { "type": "object" }
+        }
+      }
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 UTC timestamp of the event."
+    },
+    "agent": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Name of the agent emitting this payload (e.g., 'Dataverse Upsert Agent')."
+    },
+    "correlationId": {
+      "type": "string",
+      "minLength": 1,
+      "description": "GUID or unique string linking this payload to the originating workflow. Used for idempotency and audit chaining."
+    }
+  },
+  "additionalProperties": false
+}

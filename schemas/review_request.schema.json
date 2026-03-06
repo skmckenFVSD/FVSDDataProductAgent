@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fvsd.ca/schemas/review_request",
+  "title": "review_request",
+  "description": "Human review task creation payload accepted by the FVSD Notification Agent (Agent_MYS). Routes to Power Apps log_for_review and optionally sends a Teams DM confirmation to the initiator.",
+  "type": "object",
+  "required": ["type", "request_type", "target_role", "summary", "timestamp", "agent", "correlationId"],
+  "properties": {
+    "type": {
+      "const": "review_request",
+      "description": "Payload type identifier. Must be 'review_request'."
+    },
+    "request_type": {
+      "enum": ["governance", "data_quality", "deployment", "other"],
+      "description": "Classification of the review need. Used to route the task to the appropriate Power Apps workflow."
+    },
+    "target_role": {
+      "enum": ["Business Owner", "Technical Owner", "Data Steward", "Administrator"],
+      "description": "Governance role responsible for completing this review task."
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Human-readable description of what needs to be reviewed and why."
+    },
+    "due_date": {
+      "type": "string",
+      "format": "date",
+      "description": "ISO 8601 date by which the review must be completed. Default is now + POWERAPPS_REVIEW_SLA_DAYS (7 days)."
+    },
+    "links": {
+      "type": "array",
+      "description": "Deep links to relevant records or correlation traces.",
+      "items": {
+        "type": "object",
+        "required": ["title", "url"],
+        "properties": {
+          "title": { "type": "string", "description": "Display label for the link." },
+          "url": { "type": "string", "format": "uri", "description": "URL of the linked resource." }
+        },
+        "additionalProperties": false
+      }
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 UTC timestamp of the review request."
+    },
+    "agent": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Name of the agent requesting the review (e.g., 'Model Validator Agent')."
+    },
+    "correlationId": {
+      "type": "string",
+      "minLength": 1,
+      "description": "GUID linking this review request to the originating workflow."
+    }
+  },
+  "additionalProperties": false
+}
