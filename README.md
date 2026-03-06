@@ -18,6 +18,16 @@ The **FVSD Data Product Agent** is an M365 Copilot orchestrator that manages the
 
 ---
 
+## 👥 Who This Is For
+
+**Primary audience:** Architects and data leaders exploring governance-aligned agent orchestration in Microsoft 365 ecosystems.
+
+**Secondary audience:** Practitioners looking for patterns they can adapt — even outside education. The constitutional instruction model, contract-first handoffs, and the strict separation between deciding and writing are applicable to any Copilot Studio multi-agent system.
+
+> If you work with Fabric, Dataverse, or Copilot Studio and care about audit trails, FOIP-like constraints, or governed self-service — this repo is for you.
+
+---
+
 ## 🏗️ System Architecture
 
 ```mermaid
@@ -80,20 +90,40 @@ flowchart TD
 
 ## 🗺️ Agent Registry
 
+> Every agent has a single, narrow responsibility and a stable identifier. No agent both decides and writes.
+
 | Agent | ID | Type | Platform | Primary Role |
 |---|---|---|---|---|
-| 🧠 **FVSD Data Product Agent** | — | Orchestrator | M365 Copilot | Intent recognition and child agent delegation |
-| 📖 **FVSD Analytics Documentation Agent** | — | Connected Tool | Fabric MCP (A2A) | Authoritative Fabric semantic model documentation source |
+| 🧠 **FVSD Data Product Agent** | — | Orchestrator | M365 Copilot | Routes user intent and delegates to child agents |
+| 📖 **FVSD Analytics Documentation Agent** | — | Connected Tool | Fabric MCP (A2A) | Supplies authoritative Fabric semantic model documentation |
 | ✅ **Dataverse Validation Agent** | `Agent` | Child | Copilot | Determines create vs. update; resolves governance roles via Dataverse read |
 | 🔧 **Dataverse Payload Agent** | `Agent_OL_` | Child | Copilot | Compiles validated Fabric contract into `compiled_payload` for Dataverse write |
 | 💾 **Dataverse Upsert Agent** | `Agent_U1P` | Child | Copilot | Executes `create` / `update` on `fvsd_dataproduct` via Power Apps MCP |
 | 📢 **Notification Agent** | `Agent_MYS` | Child | Copilot | Delivers Teams notifications; routes to DM or inline chat |
 | 📊 **Power BI Model Publishing Agent** | `Agent_PlM` | Child | Copilot | Publishes and promotes Power BI semantic models |
 | 🏷️ **Enterprise Catalog Agent** | `Agent_vOu` | Child | Copilot | Views, adds, and updates Purview Enterprise Catalog entries |
-| 🗂️ **Data Catalog Agent** | `Agent_6Ss` | Child | Copilot | Read-only browsing and search of FVSD Data Products Catalog |
+| 🗂️ **Data Catalog Agent** | `Agent_6Ss` | Child | Copilot | Browses and searches the FVSD Data Products Catalog (read-only) |
 
 > 🚫 **Retired:** Lineage Explorer Agent, Analytics Coach, and Model Validator Agent have been retired. Documentation, lineage, and validation queries now route through the **FVSD Analytics Documentation Agent**.
 > 📊 **FVSD Analytics Agent** is documented separately — it operates as a standalone A2A agent and is not part of the Data Product Agent workflow.
+
+---
+
+## 🔗 How a Registration Works — An Example
+
+A governance-aligned registration follows a strict contract chain. No agent invents data — each one processes only what the previous agent produced.
+
+| Step | Agent | Produces | Reference |
+|---|---|---|---|
+| 1 | 📖 Documentation Agent | `fabric_response` — authoritative Fabric metadata | [Contract →](docs/contracts/fabric-output-contract.md) |
+| 2 | ✅ Validation Agent | `dataverse_validation_result` — create vs. update decision + resolved governance bindings | [Contracts →](docs/contracts/README.md) |
+| 3 | 🔧 Payload Agent | `compiled_payload` — deterministic Dataverse write package | [Contracts →](docs/contracts/README.md) |
+| 4 | 💾 Upsert Agent | `upsert_result` + `notification_payload` — confirmed write + notification trigger | [Schema →](schemas/notification_payload.schema.json) |
+| 5 | 📢 Notification Agent | `delivery_result` — Teams DM or inline chat confirmation | [Schema →](schemas/delivery_result.schema.json) |
+
+If any step cannot produce a valid output, it emits a [`fallback_payload`](schemas/fallback_payload.schema.json) and routes directly to the Notification Agent — skipping all remaining steps.
+
+> Full payload schemas live in [`schemas/`](schemas/) and narrative contract references live in [`docs/contracts/`](docs/contracts/).
 
 ---
 
@@ -204,6 +234,12 @@ Three articles from **[The Decision Engine](https://medium.com/the-decision-engi
 | 🔄 **[Stop Writing Documentation. Start Extracting It.](https://medium.com/the-decision-engine/stop-writing-documentation-start-extracting-it-04dd1fc6d8ce)** | Documentation written separately from the system it describes is already drifting. The semantic model already holds the truth — logic, dependencies, lineage, meaning. None of it needs to be rewritten. It only needs to be revealed. |
 | 🔒 **[The Moment Trust Breaks](https://medium.com/the-decision-engine/the-moment-trust-breaks)** — *Why Decisions Fail Before They Begin* | Most analytics failures have nothing to do with data quality or platform capability. They fail in the space where meaning should live but does not. Governance is not a constraint. It is the condition that makes self-service possible. |
 
+**These articles connect to this repo in a direct line:**
+
+- **"The Measure Illusion"** → why `fvsd_dataproduct` exists as a governed catalog table, not a reporting-layer artifact
+- **"Stop Writing Documentation. Start Extracting It."** → why the FVSD Analytics Documentation Agent queries Fabric directly as an A2A connected tool, rather than maintaining a separate knowledge base
+- **"The Moment Trust Breaks"** → why FOIP alignment and audit traceability are encoded as constitutional agent constraints, not policy slides
+
 > *Closed loop intelligence only becomes possible when the measures feeding decisions are governed, explainable, and trusted. Without that foundation, the loop never closes. It only repeats the same assumptions at greater speed.*
 
 **Full rationale:** [docs/philosophy/README.md](docs/philosophy/README.md)
@@ -236,6 +272,30 @@ mindmap
 ```
 
 > Constitutional constraints in each agent **override all other instructions** and cannot be bypassed.
+
+---
+
+## 🧩 Portable Patterns
+
+This repo is built for FVSD, but the patterns here are not. If you are building governed agentic systems in any Microsoft 365 environment, these are worth adapting:
+
+- **Orchestrator with no tool access** — the parent agent only routes; it cannot query, write, or act. All capability lives in scoped child agents.
+- **Documentation agent as semantic source of truth** — one authoritative agent queries the system of record; nothing downstream invents or re-interprets data.
+- **Contract-first handoffs** — every agent-to-agent transition is a typed, schema-validated payload. No free-form instructions cross agent boundaries.
+- **Constitutional instructions** — non-negotiable rules are declared in a dedicated layer that overrides all other agent instructions, including user prompts.
+- **JSON Schema for payload validation** — notification and delivery contracts are published as Draft 2020-12 schemas, keeping tooling and documentation in sync.
+
+---
+
+## 🗺️ Roadmap
+
+This repository is a living system. Planned for future iterations:
+
+- Complete instruction files for the Data Catalog Agent and Power BI Publishing Agent (currently placeholders in `agents/30-discovery-analysis/` and `agents/40-publishing-cataloging/`)
+- Expand example payloads and an end-to-end trace — from user prompt through `delivery_result`
+- Add failure-path narratives: what happens when validation fails, when the upsert is rejected, or when notification delivery falls back to inline chat
+
+> Feedback and questions are welcome. This repo supports **[The Decision Engine](https://medium.com/the-decision-engine)** — a publication about governance-aligned data product architecture.
 
 ---
 

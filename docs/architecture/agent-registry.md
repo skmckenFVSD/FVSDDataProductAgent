@@ -24,6 +24,8 @@ Full inventory of all agents in the FVSD Data Product Agent system. This is the 
 
 ## 📊 Registry Table
 
+> Every agent has a single, narrow responsibility and a stable identifier. No agent both decides and writes.
+
 | Agent | ID | Type | Platform | MCP Tools | Triggers | Output |
 |---|---|---|---|---|---|---|
 | 🧠 FVSD Data Product Agent | — | Orchestrator | M365 Copilot | None | User prompts on M365 surfaces | Routes to child agents |
