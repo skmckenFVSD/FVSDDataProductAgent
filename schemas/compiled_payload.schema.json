@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/skmckenFVSD/FVSDDataProductAgent/schemas/compiled_payload.schema.json",
+  "title": "compiled_payload",
+  "description": "Validated Dataverse write payload produced by the Payload Agent from fabric_response and dataverse_validation_result. Consumed by the Upsert Agent. The Payload Agent has no MCP access — all role resolution and existence checking was completed upstream.",
+  "type": "object",
+  "required": ["type", "conversationId", "table", "action", "data"],
+  "properties": {
+    "type": {
+      "type": "string",
+      "const": "compiled_payload"
+    },
+    "conversationId": {
+      "type": "string",
+      "description": "M365 Copilot conversation identifier — chains all events in this workflow"
+    },
+    "table": {
+      "type": "string",
+      "const": "fvsd_dataproduct"
+    },
+    "action": {
+      "type": "string",
+      "enum": ["create", "update"]
+    },
+    "recordId": {
+      "type": ["string", "null"],
+      "description": "null for create; existing record GUID for update — sourced from Validation Agent, never set by Payload Agent"
+    },
+    "data": {
+      "type": "object",
+      "required": [
+        "fvsd_name",
+        "fvsd_dataproducttype",
+        "statuscode",
+        "fvsd_enduserdescription",
+        "fvsd_technicaldescription",
+        "fvsd_businessowner@odata.bind",
+        "fvsd_technicalowner@odata.bind",
+        "fvsd_datasteward@odata.bind"
+      ],
+      "properties": {
+        "fvsd_name":                          { "type": "string" },
+        "fvsd_dataproducttype": {
+          "type": "integer",
+          "description": "Option set value — e.g. 7 for Measure"
+        },
+        "statuscode": {
+          "type": "integer",
+          "enum": [1, 102370001],
+          "description": "1 = Draft (create operations); 102370001 = In Review (update operations)"
+        },
+        "fvsd_semanticmodel":           { "type": ["string", "null"] },
+        "fvsd_expression":              { "type": ["string", "null"] },
+        "fvsd_purpose":                 { "type": ["string", "null"] },
+        "fvsd_entities":                { "type": ["string", "null"] },
+        "fvsd_category":                { "type": ["string", "null"] },
+        "fvsd_sensitivity":             { "type": ["string", "null"] },
+        "fvsd_rlsdependency":           { "type": ["string", "null"] },
+        "fvsd_copilothint":             { "type": ["string", "null"] },
+        "fvsd_lastreviewed":            { "type": ["string", "null"] },
+        "fvsd_enduserdescription":      { "type": "string" },
+        "fvsd_technicaldescription":    { "type": "string" },
+        "fvsd_businessowner@odata.bind":  { "type": "string" },
+        "fvsd_technicalowner@odata.bind": { "type": "string" },
+        "fvsd_datasteward@odata.bind":    { "type": "string" }
+      },
+      "additionalProperties": false,
+      "description": "Only approved fvsd_ fields permitted. System-managed fields (createdby, statecode, etc.) are never included."
+    }
+  }
+}

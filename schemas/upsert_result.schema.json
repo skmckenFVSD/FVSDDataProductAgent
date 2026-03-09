@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/skmckenFVSD/FVSDDataProductAgent/schemas/upsert_result.schema.json",
+  "title": "upsert_result",
+  "description": "Structured outcome of the Upsert Agent's invoke_data_entry operation on fvsd_dataproduct. Emitted alongside notification_payload on every terminal path.",
+  "type": "object",
+  "required": ["type", "conversationId", "table", "action", "status", "review_logging_status"],
+  "properties": {
+    "type": {
+      "type": "string",
+      "const": "upsert_result"
+    },
+    "conversationId": {
+      "type": "string",
+      "description": "M365 Copilot conversation identifier — chains all events in this workflow"
+    },
+    "table": {
+      "type": "string",
+      "const": "fvsd_dataproduct"
+    },
+    "action": {
+      "type": "string",
+      "enum": ["create", "update"]
+    },
+    "recordId": {
+      "type": ["string", "null"],
+      "description": "Non-null valid GUID on success; null on failure. Agent must not emit success without a valid GUID."
+    },
+    "status": {
+      "type": "string",
+      "enum": ["success", "failure"]
+    },
+    "review_logging_status": {
+      "type": "string",
+      "enum": ["logged", "not_requested", "failed"],
+      "description": "Reflects the outcome of the log_for_review call after a successful upsert"
+    }
+  }
+}

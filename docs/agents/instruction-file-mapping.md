@@ -1,53 +1,30 @@
-# Agent Instruction File Mapping (Planned)
+# Agent Instruction File Mapping
 
-This document maps the **current instruction source files** (currently stored at repository root) to a **planned category-first folder structure** under `agents/`.
+[🏠 Home](../../README.md) › [🤖 Agent Catalog](README.md) › Instruction File Mapping
 
-Purpose:
-- Make the future file move mechanical and low-risk
-- Avoid link churn across `README.md`, `docs/agents/README.md`, and `docs/architecture/agent-registry.md`
+> **Status: Migration complete.** All instruction files have been organized into `agents/` category folders. Root-level files are retained as the original Copilot Studio exports.
 
-> Status: First pass. Update as agent instruction sets are finalized.
+This document maps original Copilot Studio instruction file names to their current canonical locations in the `agents/` folder structure.
 
 ---
 
-## Planned folder structure (category-first)
+## Current file locations
 
-- `agents/00-orchestrator/`
-- `agents/10-connected-tools-a2a/`
-- `agents/20-registration/`
-- `agents/30-discovery-analysis/`
-- `agents/40-publishing-cataloging/`
-- `agents/50-quality-governance/`
-- `agents/90-shared/`
+| Copilot Studio agent | Canonical file in `agents/` | Original root-level export |
+|---|---|---|
+| FVSD Data Product Agent | [`agents/00-orchestrator/FVSD Data Product Agent.md`](../../agents/00-orchestrator/FVSD%20Data%20Product%20Agent.md) | `FVSD Data Product Agent.md` |
+| FVSD Analytics Documentation Agent (A2A) | [`agents/10-connected-tools-a2a/MS Fabric - Documentation Agent (A2A).md`](../../agents/10-connected-tools-a2a/MS%20Fabric%20-%20Documentation%20Agent%20(A2A).md) | `MS Fabric - Documentation Agent (A2A).md` |
+| Agent (Validation) | [`agents/20-registration/Dataverse Validation Agent (Child Agent).md`](../../agents/20-registration/Dataverse%20Validation%20Agent%20(Child%20Agent).md) | `Dataverse Validation Agent (Child Agent).md` |
+| Agent_OL_ (Payload) | [`agents/20-registration/Dataverse Payload Agent (Child Agent).md`](../../agents/20-registration/Dataverse%20Payload%20Agent%20(Child%20Agent).md) | `Dataverse Payload Agent (Child Agent).md` |
+| Agent_U1P (Upsert) | [`agents/20-registration/Dataverse Upsert Agent (Child Agent).md`](../../agents/20-registration/Dataverse%20Upsert%20Agent%20(Child%20Agent).md) | `Dataverse Upsert Agent (Child Agent).md` |
+| Agent_MYS (Notification) | [`agents/20-registration/Notification Agent (Child Agent).md`](../../agents/20-registration/Notification%20Agent%20(Child%20Agent).md) | `Notification Agent (Child Agent).md` |
+| — (shared) | [`agents/90-shared/Agent Intent Statements.md`](../../agents/90-shared/Agent%20Intent%20Statements.md) | `Agent Intent Statements.md` |
 
----
-
-## Mapping table
-
-| Current file (repo root) | Agent category | Planned destination folder | Planned canonical filename (suggested) |
-|---|---|---|---|
-| `FVSD Data Product Agent (Copilot).md` | Orchestrator | `agents/00-orchestrator/` | `fvsd-data-product-agent.instructions.md` |
-| `MS Fabric - Documentation Agent (A2A).md` | Connected Tool (A2A) | `agents/10-connected-tools-a2a/` | `fabric-documentation-agent.instructions.md` |
-| `MS Fabric - Analytics Agent (A2A).md` | Connected Tool (A2A) | `agents/10-connected-tools-a2a/` | `fabric-analytics-agent.instructions.md` |
-| `Dataverse Payload Agent (Copilot - Child Agent).md` | Registration | `agents/20-registration/` | `dataverse-payload-agent.instructions.md` |
-| `Dataverse Upsert Agent (Copilot - Child Agent).md` | Registration | `agents/20-registration/` | `dataverse-upsert-agent.instructions.md` |
-| `Notification Agent (Copilot - Child Agent).md` | Registration | `agents/20-registration/` | `notification-agent.instructions.md` |
-| `Agent Intent Statements (Copilot - Child Agents).md` | Shared | `agents/90-shared/` | `agent-intent-statements.md` |
+**Rule:** When updating agent instructions, always edit the `agents/` file and re-paste into Copilot Studio. The root-level files are not updated.
 
 ---
 
-## Notes / conventions
+## See Also
 
-- **Option 1 (least churn):** Move files into the planned folders but keep the *current filenames*.
-- **Option 2 (cleanest long-term):** Move + rename to the suggested canonical filenames above.
-
-If you choose Option 2, do the rename in one dedicated PR and update links in:
-- `README.md`
-- `docs/agents/README.md`
-- `docs/architecture/agent-registry.md`
-- `CONTRIBUTING.md`
-
-Suggested naming convention for canonical instruction files:
-- Suffix: `.instructions.md`
-- Kebab-case
-- One canonical instruction file per agent
+- [agents/README.md](../../agents/README.md) — Canonical agents folder index
+- [Agent Catalog](README.md) — Agent comparison and selection guide

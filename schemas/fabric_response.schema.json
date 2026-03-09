@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/skmckenFVSD/FVSDDataProductAgent/schemas/fabric_response.schema.json",
+  "title": "fabric_response",
+  "description": "Canonical output contract of the FVSD Analytics Documentation Agent. Authoritative source for semantic model object identity, expressions, and directional lineage. No values are inferred — missing metadata fields remain null.",
+  "type": "object",
+  "required": ["status", "source", "values_as_of"],
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": ["FOUND", "NOT_FOUND"],
+      "description": "FOUND when canonical_object matches Catalog.Name; NOT_FOUND otherwise"
+    },
+    "canonical_object": {
+      "type": ["string", "null"],
+      "description": "Exact name of the matched semantic model object"
+    },
+    "canonical_object_type": {
+      "type": ["string", "null"],
+      "description": "Type of the object (e.g. Measure, Column, Table)"
+    },
+    "canonical_table": {
+      "type": ["string", "null"],
+      "description": "Parent table of the canonical object"
+    },
+    "canonical_expression": {
+      "type": ["string", "null"],
+      "description": "Catalog.Expression exactly as surfaced; null if not present"
+    },
+    "lineage": {
+      "type": "object",
+      "properties": {
+        "outgoing": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Objects that depend on this object"
+        },
+        "incoming": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Objects this object depends on"
+        }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "purpose":        { "type": ["string", "null"] },
+        "entities":       { "type": ["string", "null"] },
+        "category":       { "type": ["string", "null"] },
+        "copilot_hint":   { "type": ["string", "null"] },
+        "sensitivity":    { "type": ["string", "null"] },
+        "rls_dependency": { "type": ["string", "null"] },
+        "last_reviewed":  { "type": ["string", "null"] }
+      },
+      "description": "Missing metadata fields remain null — never inferred or fabricated"
+    },
+    "source": {
+      "type": "string",
+      "description": "Always 'FVSDAnalyticDocumentation Lakehouse (Catalog and Lineage Tables)'"
+    },
+    "values_as_of": {
+      "type": "string",
+      "description": "ISO 8601 UTC timestamp of the Fabric data snapshot"
+    }
+  }
+}

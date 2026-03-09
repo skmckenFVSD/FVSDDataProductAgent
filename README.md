@@ -164,7 +164,8 @@ FVSD Data Product Agent (Documentation)/
 │   ├── 📋 contracts/
 │   │   ├── README.md                          ← Contract design overview
 │   │   ├── fabric-output-contract.md          ← Documentation Agent output schema
-│   │   └── notification-payloads.md           ← All notification payload schemas
+│   │   ├── notification-payloads.md           ← All notification payload schemas
+│   │   └── example-trace.md                   ← End-to-end registration trace with illustrative payloads
 │   │
 │   ├── 🛡️ governance/
 │   │   ├── README.md                          ← Governance framework overview
@@ -180,6 +181,10 @@ FVSD Data Product Agent (Documentation)/
 │       └── fabric-lakehouse-schema.md         ← Catalog and Lineage table schemas
 │
 ├── 📁 schemas/                                ← JSON Schema Draft 2020-12
+│   ├── fabric_response.schema.json
+│   ├── dataverse_validation_result.schema.json
+│   ├── compiled_payload.schema.json
+│   ├── upsert_result.schema.json
 │   ├── notification_payload.schema.json
 │   ├── fallback_payload.schema.json
 │   ├── review_request.schema.json
@@ -215,6 +220,7 @@ FVSD Data Product Agent (Documentation)/
 | 🗺️ Full agent inventory with tools and triggers | [docs/architecture/agent-registry.md](docs/architecture/agent-registry.md) |
 | 🤖 Agent catalog and comparison | [docs/agents/README.md](docs/agents/README.md) |
 | 📋 Payload and contract schemas | [docs/contracts/README.md](docs/contracts/README.md) |
+| 🔍 End-to-end registration trace | [docs/contracts/example-trace.md](docs/contracts/example-trace.md) |
 | 🛡️ Governance framework | [docs/governance/README.md](docs/governance/README.md) |
 | 🔐 FOIP compliance | [docs/governance/foip-compliance.md](docs/governance/foip-compliance.md) |
 | 📝 Audit architecture | [docs/governance/audit-framework.md](docs/governance/audit-framework.md) |

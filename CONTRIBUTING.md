@@ -62,19 +62,29 @@ CONTRIBUTING.md         ← This file
 
 ### Agent IDs
 
-Agent IDs are assigned in Copilot Studio and must not be changed arbitrarily. The current registry:
+Agent IDs are assigned in Copilot Studio and must not be changed arbitrarily.
+
+**Active agents:**
 
 | Agent | ID |
 |---|---|
+| Dataverse Validation Agent | `Agent` |
 | Dataverse Payload Agent | `Agent_OL_` |
 | Dataverse Upsert Agent | `Agent_U1P` |
 | Notification Agent | `Agent_MYS` |
 | Power BI Model Publishing Agent | `Agent_PlM` |
 | Enterprise Catalog Agent | `Agent_vOu` |
 | Data Catalog Agent | `Agent_6Ss` |
-| Lineage Explorer Agent | `Agent_71H` |
-| Analytics Coach | `Agent_bnh` |
-| Model Validator Agent | `Agent_pvh` |
+
+> The Orchestrator and FVSD Analytics Documentation Agent (A2A connected tool) do not carry Copilot Studio agent IDs in the same way — they are not invocable child agents.
+
+**Retired agent IDs — do not reuse:**
+
+| Agent | ID | Notes |
+|---|---|---|
+| Lineage Explorer Agent | `Agent_71H` | Retired — queries now handled by FVSD Analytics Documentation Agent |
+| Analytics Coach | `Agent_bnh` | Retired — queries now handled by FVSD Analytics Documentation Agent |
+| Model Validator Agent | `Agent_pvh` | Retired — queries now handled by FVSD Analytics Documentation Agent |
 
 ### File Names
 

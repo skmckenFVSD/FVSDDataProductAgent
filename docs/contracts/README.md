@@ -124,6 +124,7 @@ The canonical output of the Documentation Agent. All downstream workflows are gr
 - No inferred values — missing metadata fields remain `null`
 - Lineage reflects surfaced directional edges only
 
+**JSON Schema:** [`/schemas/fabric_response.schema.json`](../../schemas/fabric_response.schema.json)
 **Full documentation:** [fabric-output-contract.md](fabric-output-contract.md)
 
 ---
@@ -166,6 +167,8 @@ The outcome of the Validation Agent's existence check and governance role resolu
 - Binding values are plain `@odata.bind` strings — never raw governance objects
 - Placeholder or synthetic GUIDs are forbidden
 - User confirmation is mandatory on update paths before emission
+
+**JSON Schema:** [`/schemas/dataverse_validation_result.schema.json`](../../schemas/dataverse_validation_result.schema.json)
 
 ---
 
@@ -212,6 +215,8 @@ The validated payload ready for Dataverse write. Compiled from the `fabric_respo
 - `fvsd_enduserdescription` and `fvsd_technicaldescription` are generated narratives from `fvsd_purpose`
 - `fvsd_semanticmodel` is extracted from the `#### Source` block in the Documentation Agent output
 
+**JSON Schema:** [`/schemas/compiled_payload.schema.json`](../../schemas/compiled_payload.schema.json)
+
 ---
 
 ### 💾 `upsert_result`
@@ -235,6 +240,8 @@ Structured outcome of the Power Apps `invoke_data_entry` operation.
 
 **On success:** `recordId` is a non-null, valid GUID; `review_logging_status` reflects `log_for_review` outcome
 **On failure:** `recordId` is `null`; paired `notification_payload` carries the error detail
+
+**JSON Schema:** [`/schemas/upsert_result.schema.json`](../../schemas/upsert_result.schema.json)
 
 ---
 
@@ -332,5 +339,6 @@ Machine output confirming notification delivery. Must not be posted verbatim to 
 
 - [📖 Fabric Output Contract](fabric-output-contract.md) — Full Documentation Agent contract reference
 - [📢 Notification Payloads](notification-payloads.md) — All Notification Agent input schemas
+- [📋 End-to-End Registration Trace](example-trace.md) — All five contracts in sequence with illustrative values
 - [📐 JSON Schemas](../../schemas/) — Machine-readable Draft 2020-12 schema files
 - [🗺️ Agent Registry](../architecture/agent-registry.md) — Which agent produces and consumes each contract

@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/skmckenFVSD/FVSDDataProductAgent/schemas/dataverse_validation_result.schema.json",
+  "title": "dataverse_validation_result",
+  "description": "Output of the Dataverse Validation Agent. Contains the create vs. update decision and resolved governance role @odata.bind strings. Consumed by the Payload Agent.",
+  "type": "object",
+  "required": [
+    "type",
+    "conversationId",
+    "table",
+    "action",
+    "existence_check_completed",
+    "governance_resolution_completed",
+    "bindings",
+    "resolved_users"
+  ],
+  "properties": {
+    "type": {
+      "type": "string",
+      "const": "dataverse_validation_result"
+    },
+    "conversationId": {
+      "type": "string",
+      "description": "M365 Copilot conversation identifier — chains all events in this workflow"
+    },
+    "table": {
+      "type": "string",
+      "const": "fvsd_dataproduct"
+    },
+    "action": {
+      "type": "string",
+      "enum": ["create", "update"],
+      "description": "Determined by querying fvsd_dataproduct — never inferred"
+    },
+    "recordId": {
+      "type": ["string", "null"],
+      "description": "null for create; existing record GUID for update"
+    },
+    "existence_check_completed": {
+      "type": "boolean",
+      "const": true
+    },
+    "governance_resolution_completed": {
+      "type": "boolean",
+      "const": true
+    },
+    "update_confirmation": {
+      "type": "string",
+      "enum": ["not_required", "approved"],
+      "description": "User confirmation is mandatory on all update paths before emission"
+    },
+    "role_decision": {
+      "type": "string",
+      "enum": ["not_required", "keep_all", "change_some"]
+    },
+    "role_assignment_mode": {
+      "type": "string",
+      "enum": ["not_required", "assign_all_roles", "assign_roles_individually"]
+    },
+    "bindings": {
+      "type": "object",
+      "required": [
+        "fvsd_businessowner@odata.bind",
+        "fvsd_technicalowner@odata.bind",
+        "fvsd_datasteward@odata.bind"
+      ],
+      "properties": {
+        "fvsd_businessowner@odata.bind": {
+          "type": "string",
+          "pattern": "^/fvsd_businessowners\\([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\)$"
+        },
+        "fvsd_technicalowner@odata.bind": {
+          "type": "string",
+          "pattern": "^/fvsd_technicalowners\\([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\)$"
+        },
+        "fvsd_datasteward@odata.bind": {
+          "type": "string",
+          "pattern": "^/fvsd_datastewards\\([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\)$"
+        }
+      },
+      "description": "Plain @odata.bind strings — never raw governance objects. Placeholder or synthetic GUIDs are forbidden."
+    },
+    "resolved_users": {
+      "type": "object",
+      "required": ["businessOwnerName", "technicalOwnerName", "dataStewardName"],
+      "properties": {
+        "businessOwnerName": { "type": "string" },
+        "technicalOwnerName": { "type": "string" },
+        "dataStewardName":    { "type": "string" }
+      }
+    }
+  }
+}
